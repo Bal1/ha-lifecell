@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lifecell Account",
+        "description": "Enter your Lifecell account credentials to connect.",
+        "data": {
+          "msisdn": "Phone Number (380XXXXXXXXX)",
+          "password": "Super Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the Lifecell API. Check the base URL and your network connection.",
+      "invalid_auth": "Invalid credentials. Check your phone number and super password.",
+      "unknown": "An unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This phone number is already configured."
+    }
+  }
+}
