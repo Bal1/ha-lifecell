@@ -47,10 +47,10 @@ class LifecellDataUpdateCoordinator(DataUpdateCoordinator):
             return UPDATE_INTERVAL_DAY
         return UPDATE_INTERVAL_NIGHT
 
-    async def _async_refresh(self) -> None:
+    async def _async_refresh(self, *args, **kwargs) -> None:
         """Update the update_interval before refreshing data."""
         self.update_interval = self._get_update_interval()
-        await super()._async_refresh()
+        await super()._async_refresh(*args, **kwargs)
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch data from Lifecell API, re-authenticating if needed."""
