@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Any
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import LifecellApiClient, LifecellApiError, LifecellAuthError
@@ -32,6 +33,7 @@ class LifecellDataUpdateCoordinator(DataUpdateCoordinator):
         self._client = client
         self._msisdn = msisdn
         self.token: str | None = None
+        self._midnight_unsub = None
 
         super().__init__(
             hass,
@@ -39,6 +41,26 @@ class LifecellDataUpdateCoordinator(DataUpdateCoordinator):
             name=f"{DOMAIN}_{msisdn}",
             update_interval=self._get_update_interval(),
         )
+
+        self._midnight_unsub = async_track_time_change(
+            hass,
+            self._async_midnight_refresh,
+            hour=0,
+            minute=5,
+            second=5,
+        )
+
+    async def _async_midnight_refresh(self, _: datetime) -> None:
+        """Force a refresh at 00:05 to get fresh daily data."""
+        _LOGGER.debug("Midnight refresh triggered for %s", self._msisdn)
+        await self.async_request_refresh()
+
+    async def async_shutdown(self) -> None:
+        """Cancel the midnight listener on shutdown."""
+        if self._midnight_unsub is not None:
+            self._midnight_unsub()
+            self._midnight_unsub = None
+        await super().async_shutdown()
 
     def _get_update_interval(self):
         """Return update interval based on current local hour."""
